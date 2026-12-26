@@ -62,7 +62,7 @@ export class EuVatImpressumKyb implements INodeType {
 				default: '',
 				placeholder: 'e.g. apify.com, oeffentlichevergabe.de',
 				description:
-					'Company domains or URLs. Separate with commas or new lines, or use a single expression such as {{ $json.domain }}',
+					'Company domains or URLs. Separate with commas or new lines, or pass an expression.',
 			},
 			{
 				displayName: 'EU VAT IDs (USt-IdNr.)',
@@ -93,7 +93,7 @@ export class EuVatImpressumKyb implements INodeType {
 				name: 'checkAgentReadiness',
 				type: 'boolean',
 				default: true,
-				description: 'Whether to check /llms.txt and /.well-known/agent-card.json',
+				description: 'Whether to check /llms.txt and the A2A agent card endpoint',
 			},
 			{
 				displayName: 'Additional Options',
@@ -242,8 +242,8 @@ export class EuVatImpressumKyb implements INodeType {
 					continue;
 				}
 
-				if (error instanceof NodeOperationError || error instanceof NodeApiError) {
-					throw error;
+				if (error instanceof NodeOperationError) {
+					throw new NodeOperationError(this.getNode(), error, { itemIndex });
 				}
 
 				throw new NodeApiError(this.getNode(), error as JsonObject, {
