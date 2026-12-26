@@ -1,0 +1,36 @@
+{
+	"node": "n8n-nodes-eu-vat-impressum-kyb.euVatImpressumKyb",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Data & Storage", "Sales", "Development"],
+	"subcategories": {
+		"Sales": ["Lead Generation"],
+		"Data & Storage": ["Open Data"]
+	},
+	"alias": [
+		"KYB",
+		"KYC",
+		"VIES",
+		"USt-IdNr",
+		"VAT validation",
+		"Impressum",
+		"DDG",
+		"SPF",
+		"DMARC",
+		"llms.txt",
+		"Trust score",
+		"Apify"
+	],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://console.apify.com/settings/integrations"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://apify.com/auschreibungskoenig/eu-vat-impressum-kyb-verifier"
+			}
+		]
+	}
+}
