@@ -1,0 +1,166 @@
+{
+  "name": "Bulk Vendor KYB Check (Google Sheets -> VIES + Impressum + Trust -> Sheet Update)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Bulk Vendor KYB Check -> Google Sheets\n\nReads a list of supplier domains/VAT IDs from Google Sheets, verifies each company via **EU VIES + § 5 DDG Impressum + DNS/Email Trust**, and writes the scores & risk flags back into the sheet.\n\n### Quick Setup (3 Minutes)\n1. Install Community Node: `n8n-nodes-eu-vat-impressum-kyb` (*Settings → Community Nodes*).\n2. Connect your Apify Personal API Token from https://console.apify.com/settings/integrations.\n3. Connect your Google Sheet and replace placeholder Sheet IDs.\n\n### Pricing & Privacy\nUses `auschreibungskoenig/eu-vat-impressum-kyb-verifier` (**$0.02/verified company**, **$0** on errors). Zero personal data exported.",
+        "height": 380,
+        "width": 500,
+        "color": 4
+      },
+      "id": "d4e5f6a7-4002-4000-8000-000000000101",
+      "name": "Setup & Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -360,
+        120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b2c3d4e5-2002-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Vendors",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "b2c3d4e5-2002-4000-8000-000000000002",
+      "name": "Read Vendors (Sheet columns: domain, vatId)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "verifyCompanies",
+        "domains": "={{ $json.domain }}",
+        "vatIds": "={{ $json.vatId || '' }}",
+        "checkImpressum": true,
+        "checkDns": true,
+        "checkAgentReadiness": true,
+        "additionalOptions": {
+          "memoryMbytes": 256,
+          "timeoutSecs": 180,
+          "flattenForTables": true
+        }
+      },
+      "id": "b2c3d4e5-2002-4000-8000-000000000003",
+      "name": "EU VAT & Impressum KYB",
+      "type": "n8n-nodes-eu-vat-impressum-kyb.euVatImpressumKyb",
+      "typeVersion": 1,
+      "position": [
+        740,
+        300
+      ],
+      "continueOnFail": true,
+      "credentials": {
+        "euVatImpressumKybApifyApi": {
+          "id": "REPLACE_WITH_YOUR_APIFY_CREDENTIAL_ID",
+          "name": "Apify API (EU VAT & Impressum KYB)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Vendors",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "domain": "={{ $json.domain }}",
+            "trustScore": "={{ $json.trustScore }}",
+            "kybStatus": "={{ $json.status }}",
+            "viesStatus": "={{ $json.viesStatus }}",
+            "impressumScore": "={{ $json.impressumScore }}",
+            "dnsTrustScore": "={{ $json.dnsTrustScore }}",
+            "riskFlags": "={{ $json.riskFlags }}",
+            "checkedAt": "={{ $json.checkedAt }}"
+          },
+          "matchingColumns": [
+            "domain"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "b2c3d4e5-2002-4000-8000-000000000004",
+      "name": "Update Vendor Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1000,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Vendors (Sheet columns: domain, vatId)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Vendors (Sheet columns: domain, vatId)": {
+      "main": [
+        [
+          {
+            "node": "EU VAT & Impressum KYB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EU VAT & Impressum KYB": {
+      "main": [
+        [
+          {
+            "node": "Update Vendor Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
