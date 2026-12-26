@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-eu-vat-impressum-kyb",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "n8n Community Node for EU VAT (VIES) validation, German § 5 DDG Impressum audit, DNS/email trust score (SPF/DMARC) and AI agent readiness (llms.txt) – B2B KYB via Apify",
   "keywords": [
     "n8n-community-node-package",
