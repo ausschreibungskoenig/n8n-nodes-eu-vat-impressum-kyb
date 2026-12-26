@@ -1,0 +1,186 @@
+{
+  "name": "Webhook Lead KYB Check (VIES + Impressum + Trust Score -> Slack / CRM Routing)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Real-Time B2B Lead KYB Verification Webhook\n\nReceives a `domain` and optional `vatId` via Webhook, checks **EU VIES**, **German § 5 DDG Impressum** (structural booleans only, zero PII exported), **MX/SPF/DMARC**, and **llms.txt**, then routes leads based on `trustScore >= 70`.\n\n### Quick Setup (3 Minutes)\n1. Install Community Node: `n8n-nodes-eu-vat-impressum-kyb` (*Settings → Community Nodes*).\n2. Connect your Apify Personal API Token from https://console.apify.com/settings/integrations.\n3. Connect Slack / CRM nodes on the IF branches.\n\n### Pricing & Privacy\nUses `auschreibungskoenig/eu-vat-impressum-kyb-verifier` (**$0.02/verified company**, **$0** on errors). Zero personal data exported.",
+        "height": 380,
+        "width": 500,
+        "color": 4
+      },
+      "id": "d4e5f6a7-4001-4000-8000-000000000101",
+      "name": "Setup & Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -360,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-kyb-check",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b2c3d4e5-2001-4000-8000-000000000001",
+      "name": "Lead Webhook (domain, vatId)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "webhookId": "lead-kyb-check"
+    },
+    {
+      "parameters": {
+        "operation": "verifyCompanies",
+        "domains": "={{ $json.body.domain }}",
+        "vatIds": "={{ $json.body.vatId || '' }}",
+        "checkImpressum": true,
+        "checkDns": true,
+        "checkAgentReadiness": true,
+        "additionalOptions": {
+          "memoryMbytes": 256,
+          "timeoutSecs": 180,
+          "flattenForTables": true
+        }
+      },
+      "id": "b2c3d4e5-2001-4000-8000-000000000002",
+      "name": "EU VAT & Impressum KYB",
+      "type": "n8n-nodes-eu-vat-impressum-kyb.euVatImpressumKyb",
+      "typeVersion": 1,
+      "position": [
+        480,
+        300
+      ],
+      "credentials": {
+        "euVatImpressumKybApifyApi": {
+          "id": "REPLACE_WITH_YOUR_APIFY_CREDENTIAL_ID",
+          "name": "Apify API (EU VAT & Impressum KYB)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.trustScore }}",
+              "rightValue": 70,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b2c3d4e5-2001-4000-8000-000000000003",
+      "name": "trustScore >= 70?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        740,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SLACK_CHANNEL",
+          "mode": "name"
+        },
+        "text": "=✅ Trusted lead: {{ $json.domain }} (trustScore {{ $json.trustScore }}, VIES: {{ $json.viesStatus }}, Impressum: {{ $json.impressumScore }}) -> route to CRM / sales.",
+        "otherOptions": {}
+      },
+      "id": "b2c3d4e5-2001-4000-8000-000000000004",
+      "name": "Slack: Trusted Lead",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1000,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SLACK_REVIEW_CHANNEL",
+          "mode": "name"
+        },
+        "text": "=⚠️ Manual KYB review: {{ $json.domain }} (trustScore {{ $json.trustScore }}). Risk flags: {{ $json.riskFlags || 'none' }}",
+        "otherOptions": {}
+      },
+      "id": "b2c3d4e5-2001-4000-8000-000000000005",
+      "name": "Slack: Manual Review",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1000,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Lead Webhook (domain, vatId)": {
+      "main": [
+        [
+          {
+            "node": "EU VAT & Impressum KYB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EU VAT & Impressum KYB": {
+      "main": [
+        [
+          {
+            "node": "trustScore >= 70?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "trustScore >= 70?": {
+      "main": [
+        [
+          {
+            "node": "Slack: Trusted Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack: Manual Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
