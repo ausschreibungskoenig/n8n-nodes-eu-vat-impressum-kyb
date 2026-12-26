@@ -60,3 +60,25 @@ npm install && npm test && npm run build && npm pack --dry-run
 ```
 
 MIT License
+
+---
+
+## Quick API Reference (EU VIES + Structural Legal Notice + SPF/DMARC)
+
+Developers searching for **`EU VIES REST API Node.js`**, **`SPF DMARC bulk checker API`**, or **`llms.txt agent readiness checker`**:
+
+### Security & Privacy Architecture
+- **SSRF-hardened fetcher:** Resolves DNS before every request and redirect hop; blocks RFC1918, loopback, link-local (`169.254.169.254`), CGNAT, ULA, and IPv4-mapped internal IPs with strict byte caps.
+- **GDPR-friendly:** Outputs structural booleans & scores only — never raw HTML bodies or personal names.
+
+### Run Directly via `curl` (Managed Apify Cloud — Zero Maintenance)
+```bash
+curl -X POST "https://api.apify.com/v2/acts/auschreibungskoenig~eu-vat-impressum-kyb-verifier/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"domains":["apify.com"],"vatIds":["CZ25596641"],"checkVies":true,"checkDnsTrust":true,"checkAgentReadiness":true}'
+```
+
+### Use Inside AI Agents (Claude / Cursor / MCP)
+Connect via Apify MCP Server: `https://mcp.apify.com/?actors=auschreibungskoenig/eu-vat-impressum-kyb-verifier`
+
+*Notice: Automated heuristic checks only — not legal advice and no compliance certification.*
