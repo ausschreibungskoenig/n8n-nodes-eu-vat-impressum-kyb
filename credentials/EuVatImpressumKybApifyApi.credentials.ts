@@ -2,13 +2,16 @@ import type {
 	IAuthenticateGeneric,
 	ICredentialTestRequest,
 	ICredentialType,
+	Icon,
 	INodeProperties,
 } from 'n8n-workflow';
 
 export class EuVatImpressumKybApifyApi implements ICredentialType {
 	name = 'euVatImpressumKybApifyApi';
 
-	displayName = 'Apify API (EU VAT & Impressum KYB)';
+	displayName = 'EU VAT & Impressum KYB Apify API';
+
+	icon: Icon = 'file:../nodes/EuVatImpressumKyb/euVatImpressumKyb.svg';
 
 	documentationUrl = 'https://console.apify.com/settings/integrations';
 
