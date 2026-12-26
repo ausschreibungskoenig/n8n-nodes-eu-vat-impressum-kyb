@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-eu-vat-impressum-kyb",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "n8n Community Node for EU VAT (VIES) validation, German § 5 DDG Impressum audit, DNS/email trust score (SPF/DMARC) and AI agent readiness (llms.txt) – B2B KYB via Apify",
   "keywords": [
     "n8n-community-node-package",
@@ -22,7 +22,8 @@
   "license": "MIT",
   "homepage": "https://apify.com/auschreibungskoenig/eu-vat-impressum-kyb-verifier",
   "author": {
-    "name": "auschreibungskoenig"
+    "name": "ausschreibungskoenig",
+    "email": "isi.maeder2021@gmail.com"
   },
   "repository": {
     "type": "git",
