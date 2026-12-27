@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Real-Time B2B Lead KYB Verification Webhook\n\nReceives a `domain` and optional `vatId` via Webhook, checks **EU VIES**, **German § 5 DDG Impressum** (structural booleans only, zero PII exported), **MX/SPF/DMARC**, and **llms.txt**, then routes leads based on `trustScore >= 70`.\n\n### Quick Setup (3 Minutes)\n1. Install Community Node: `n8n-nodes-eu-vat-impressum-kyb` (*Settings → Community Nodes*).\n2. Connect your Apify Personal API Token from https://console.apify.com/settings/integrations.\n3. Connect Slack / CRM nodes on the IF branches.\n\n### Pricing & Privacy\nUses `auschreibungskoenig/eu-vat-impressum-kyb-verifier` (**$0.02/verified company**, **$0** on errors). Zero personal data exported.",
+        "content": "## Real-Time B2B Lead KYB Verification Webhook\n\nReceives a `domain` and optional `vatId` via Webhook, checks **EU VIES**, **German § 5 DDG Impressum** (structural booleans only, zero PII exported), **MX/SPF/DMARC**, and **llms.txt**, then routes leads based on `trustScore >= 70`.\n\n### Quick Setup (3 Minutes)\n1. Install Community Node: `n8n-nodes-eu-vat-impressum-kyb` (*Settings → Community Nodes*).\n2. Connect your Apify Personal API Token from https://console.apify.com/settings/integrations.\n3. Connect Slack / CRM nodes on the IF branches.\n\n### Pricing & Privacy\nUses `ausschreibungskoenig/eu-vat-impressum-kyb-verifier` (**$0.02/verified company**, **$0** on errors). Zero personal data exported.",
         "height": 380,
         "width": 500,
         "color": 4
