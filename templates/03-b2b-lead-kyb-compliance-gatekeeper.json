@@ -1,0 +1,266 @@
+{
+  "name": "Automate EU B2B Lead KYB Gatekeeper (VIES + Legal Notice + DMARC -> CRM & Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Automated EU B2B Lead KYB & Trust Gatekeeper (Zero LLM Cost)\n\nDeterministic, 0-LLM-cost onboarding workflow for European B2B sales and compliance teams. Validates every new lead's **EU VAT ID (VIES)**, **structural legal-notice signals** (e.g. German § 5 DDG indicators, zero PII exported), **HTTPS/TLS**, **MX/SPF/DMARC**, and optional **`llms.txt`**, calculates a transparent **0-100 Trust Score**, and routes leads automatically.\n\n### Quick Setup (3 Minutes)\n1. **Install Community Node:** Go to *Settings -> Community Nodes* and install `n8n-nodes-eu-vat-impressum-kyb`.\n2. **Connect Apify Token:** Add your Personal API Token from [Apify Console](https://console.apify.com/settings/integrations).\n3. **Connect Downstream Tools:** Link your **Google Sheets CRM**, **Slack**, and optional webhook source (HubSpot/Pipedrive/Typeform).\n4. **Adjust Thresholds:** Tune `GREEN >= 80`, `YELLOW 50-79`, `RED < 50` in the **Compute KYB Trust Score** node.\n\n### Legal & Privacy Notice\nPerforms **automated heuristic HTML/DNS/public-API pattern checks only** — **not legal advice** and no compliance certification. Raw HTML and personal names are never stored.",
+        "height": 460,
+        "width": 540,
+        "color": 4
+      },
+      "id": "kyb-note-0001",
+      "name": "Setup & Architecture Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-460, 80]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 1: Clean & Validate Incoming Lead\nAccepts a new B2B lead via Webhook (`domain`, optional `vatId`, `companyName`, `leadId`). Normalizes inputs and rejects completely empty payloads before calling Apify ($0 wasted credits).",
+        "height": 170,
+        "width": 520,
+        "color": 5
+      },
+      "id": "kyb-note-0002",
+      "name": "Stage 1 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [140, 80]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 2: Deterministic KYB Scoring (0-100)\nWeights: **VIES valid (+40)**, **SPF + DMARC + HTTPS (+25)**, **Structural legal-notice signals (+20)**, **Valid MX (+15)**. Outputs transparent `missingSignals[]` and `recommendedAction`.",
+        "height": 170,
+        "width": 520,
+        "color": 6
+      },
+      "id": "kyb-note-0003",
+      "name": "Stage 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [720, 80]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 3: 3-Way Risk Routing & Error Fallback\n- **GREEN (>=80):** Mark `KYB Pre-Checked` in CRM + Slack OK notice\n- **YELLOW (50-79):** Create review task in Sheets + Slack onboarding hint\n- **RED (<50 or invalid VIES):** Hold lead + urgent `#sales-compliance` alert\n- **API / VIES Error:** Routed safely to `#automation-errors`",
+        "height": 170,
+        "width": 520,
+        "color": 3
+      },
+      "id": "kyb-note-0004",
+      "name": "Stage 3 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1300, 80]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "b2b-lead-kyb-gatekeeper",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "kyb-node-0001",
+      "name": "New B2B Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [160, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json ?? {};\nconst domain = String(raw.domain || raw.website || '').trim().toLowerCase().replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split('/')[0];\nconst vatId = String(raw.vatId || raw.vat_id || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');\nconst hasInput = Boolean(domain || vatId);\nreturn [{ json: { leadId: raw.leadId || raw.id || `lead-${Date.now()}`, companyName: String(raw.companyName || domain || vatId).slice(0, 140), domain, vatId, hasInput } }];"
+      },
+      "id": "kyb-node-0002",
+      "name": "Normalize Lead Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [380, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "typeValidation": "strict" },
+          "conditions": [{ "id": "has-in", "leftValue": "={{ $json.hasInput }}", "rightValue": true, "operator": { "type": "boolean", "operation": "equals" } }],
+          "combinator": "and"
+        }
+      },
+      "id": "kyb-node-0003",
+      "name": "Has Domain or VAT ID?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [600, 320]
+    },
+    {
+      "parameters": {
+        "domains": "={{ $json.domain }}",
+        "vatIds": "={{ $json.vatId }}",
+        "checkImpressum": true,
+        "checkDns": true,
+        "checkAgentReadiness": true,
+        "additionalOptions": {
+          "memoryMbytes": 256,
+          "timeoutSecs": 120,
+          "flattenForTables": true
+        }
+      },
+      "id": "kyb-node-0004",
+      "name": "Run EU KYB Verification",
+      "type": "n8n-nodes-eu-vat-impressum-kyb.euVatImpressumKyb",
+      "typeVersion": 1,
+      "position": [840, 280],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Normalize Lead Input').first().json;\nconst rows = $input.all().map(i => i.json || {});\nconst primary = rows[0] || {};\nconst viesValid = primary.viesStatus === 'valid' || primary.vies?.status === 'valid';\nconst viesInvalid = primary.viesStatus === 'invalid' || primary.vies?.status === 'invalid';\nconst hasMx = Boolean(primary.hasMx ?? primary.dnsTrust?.hasMx);\nconst hasSpf = Boolean(primary.hasSpf ?? primary.dnsTrust?.spfRecord);\nconst hasDmarc = Boolean(primary.hasDmarc ?? primary.dnsTrust?.dmarcPolicy);\nconst hasHttps = Boolean(primary.hasHttps ?? primary.dnsTrust?.httpsReachable ?? primary.dnsTrustScore >= 50);\nconst impressumScore = Number(primary.impressumScore ?? primary.impressum?.impressumScore ?? 0);\n\nlet score = 0;\nconst missing = [];\nif (viesValid) score += 40; else missing.push(viesInvalid ? 'INVALID_EU_VAT' : 'VIES_NOT_CONFIRMED');\nif (hasSpf && hasDmarc && hasHttps) score += 25;\nelse {\n  if (hasHttps) score += 8; else missing.push('NO_HTTPS');\n  if (hasSpf) score += 8; else missing.push('NO_SPF');\n  if (hasDmarc) score += 9; else missing.push('NO_DMARC');\n}\nif (impressumScore >= 60) score += 20; else if (impressumScore >= 30) { score += 10; missing.push('PARTIAL_LEGAL_NOTICE'); } else missing.push('NO_LEGAL_NOTICE_SIGNALS');\nif (hasMx) score += 15; else missing.push('NO_MX_RECORD');\n\nconst tier = viesInvalid ? 'RED' : score >= 80 ? 'GREEN' : score >= 50 ? 'YELLOW' : 'RED';\nconst crmStatus = tier === 'GREEN' ? 'KYB Pre-Checked' : tier === 'YELLOW' ? 'Manual Review' : 'Hold / High Risk';\n\nreturn [{ json: { leadId: lead.leadId, companyName: lead.companyName, domain: lead.domain, vatId: lead.vatId, kybScore: score, tier, crmStatus, viesValid, impressumScore, hasMx, hasSpf, hasDmarc, missingSignals: missing.join(', ') || 'none', checkedAt: new Date().toISOString() } }];"
+      },
+      "id": "kyb-node-0005",
+      "name": "Compute KYB Trust Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1080, 280]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "typeValidation": "strict" },
+                "conditions": [{ "id": "t-green", "leftValue": "={{ $json.tier }}", "rightValue": "GREEN", "operator": { "type": "string", "operation": "equals" } }],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "GREEN (>=80)"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "typeValidation": "strict" },
+                "conditions": [{ "id": "t-yellow", "leftValue": "={{ $json.tier }}", "rightValue": "YELLOW", "operator": { "type": "string", "operation": "equals" } }],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "YELLOW (50-79)"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "typeValidation": "strict" },
+                "conditions": [{ "id": "t-red", "leftValue": "={{ $json.tier }}", "rightValue": "RED", "operator": { "type": "string", "operation": "equals" } }],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "RED (<50)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "kyb-node-0006",
+      "name": "Route by KYB Risk Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1320, 280]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": { "__rl": true, "value": "REPLACE_WITH_YOUR_GOOGLE_SHEET_ID", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "KYBLeads", "mode": "name" },
+        "columns": { "mappingMode": "autoMapInputData", "value": {}, "matchingColumns": ["leadId"], "schema": [] },
+        "options": {}
+      },
+      "id": "kyb-node-0007",
+      "name": "Update CRM Sheet (KYB Status)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1600, 140]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": { "__rl": true, "value": "#sales-onboarding", "mode": "name" },
+        "text": "=KYB *{{ $json.tier }}* ({{ $json.kybScore }}/100) — *{{ $json.companyName }}* (`{{ $json.domain || $json.vatId }}`)\nStatus: {{ $json.crmStatus }}\nMissing signals: {{ $json.missingSignals }}\n_Heuristic pre-check only — not legal advice._",
+        "otherOptions": {}
+      },
+      "id": "kyb-node-0008",
+      "name": "Notify Onboarding (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [1600, 320]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": { "__rl": true, "value": "#sales-compliance", "mode": "name" },
+        "text": "=HIGH-RISK KYB HOLD (*{{ $json.kybScore }}/100*) — *{{ $json.companyName }}* (`{{ $json.domain || $json.vatId }}`)\nVAT: {{ $json.vatId || 'N/A' }} | Missing/Flags: {{ $json.missingSignals }}\nAction required: manual verification before contract.",
+        "otherOptions": {}
+      },
+      "id": "kyb-node-0009",
+      "name": "Escalate High-Risk Lead (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [1600, 500]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": { "__rl": true, "value": "#automation-errors", "mode": "name" },
+        "text": "=KYB Gatekeeper error (check VIES availability or input): {{ $json.error || 'Upstream error' }}",
+        "otherOptions": {}
+      },
+      "id": "kyb-node-0010",
+      "name": "Notify Error (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [840, 520]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": { "__rl": true, "value": "#sales-onboarding", "mode": "name" },
+        "text": "=Skipped empty KYB lead payload (leadId: {{ $json.leadId }}) — no domain or VAT ID provided.",
+        "otherOptions": {}
+      },
+      "id": "kyb-node-0011",
+      "name": "Log Empty Lead Skip",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [600, 520]
+    }
+  ],
+  "connections": {
+    "New B2B Lead Webhook": { "main": [[{ "node": "Normalize Lead Input", "type": "main", "index": 0 }]] },
+    "Normalize Lead Input": { "main": [[{ "node": "Has Domain or VAT ID?", "type": "main", "index": 0 }]] },
+    "Has Domain or VAT ID?": {
+      "main": [
+        [{ "node": "Run EU KYB Verification", "type": "main", "index": 0 }],
+        [{ "node": "Log Empty Lead Skip", "type": "main", "index": 0 }]
+      ]
+    },
+    "Run EU KYB Verification": {
+      "main": [
+        [{ "node": "Compute KYB Trust Score", "type": "main", "index": 0 }],
+        [{ "node": "Notify Error (Slack)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Compute KYB Trust Score": { "main": [[{ "node": "Route by KYB Risk Tier", "type": "main", "index": 0 }]] },
+    "Route by KYB Risk Tier": {
+      "main": [
+        [{ "node": "Update CRM Sheet (KYB Status)", "type": "main", "index": 0 }],
+        [
+          { "node": "Update CRM Sheet (KYB Status)", "type": "main", "index": 0 },
+          { "node": "Notify Onboarding (Slack)", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Update CRM Sheet (KYB Status)", "type": "main", "index": 0 },
+          { "node": "Escalate High-Risk Lead (Slack)", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1", "timezone": "Europe/Berlin" },
+  "versionId": "1",
+  "meta": { "templateCredsSetupCompleted": false },
+  "tags": [{ "name": "KYB" }, { "name": "Compliance" }, { "name": "Lead Qualification" }]
+}
