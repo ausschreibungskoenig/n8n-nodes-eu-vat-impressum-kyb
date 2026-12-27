@@ -1,6 +1,6 @@
 # n8n-nodes-eu-vat-impressum-kyb
 
-n8n Community Node for **B2B KYB & trust verification of EU companies** — powered by the Apify Actor [`eu-vat-impressum-kyb-verifier`](https://apify.com/auschreibungskoenig/eu-vat-impressum-kyb-verifier).
+n8n Community Node for **B2B KYB & trust verification of EU companies** — powered by the Apify Actor [`eu-vat-impressum-kyb-verifier`](https://apify.com/ausschreibungskoenig/eu-vat-impressum-kyb-verifier).
 
 - **EU VAT VIES Validator** — official EU VIES REST API, no API key
 - **German Impressum DDG Checker** — § 5 DDG completeness score (`impressumScore` 0–100) + missing signals
@@ -30,7 +30,7 @@ n8n → **Settings → Community Nodes → Install** → `n8n-nodes-eu-vat-impre
 | Check AI Agent Readiness | `true` | `llms.txt` / `agent-card.json` |
 | Additional Options | – | Custom Actor ID, Flatten for Tables, Memory, Skip VIES, Timeout |
 
-Calls `POST https://api.apify.com/v2/acts/auschreibungskoenig~eu-vat-impressum-kyb-verifier/run-sync-get-dataset-items`.
+Calls `POST https://api.apify.com/v2/acts/ausschreibungskoenig~eu-vat-impressum-kyb-verifier/run-sync-get-dataset-items`.
 
 ## Output (flattened)
 
@@ -47,11 +47,11 @@ Apify Pay-Per-Event: **$0.02 per verified company**. No start fee, no charge whe
 
 Import via n8n → *Import from File*, then select your credentials.
 
-## More from `auschreibungskoenig`
+## More from `ausschreibungskoenig`
 
-- [German & EU Public Tenders Extractor](https://apify.com/auschreibungskoenig/de-eu-public-tenders-extractor) · [`n8n-nodes-de-eu-public-tenders`](https://www.npmjs.com/package/n8n-nodes-de-eu-public-tenders)
-- [DACH Security & RegDiff Tracker](https://apify.com/auschreibungskoenig/dach-security-regdiff-tracker)
-- Full suite: [apify.com/auschreibungskoenig](https://apify.com/auschreibungskoenig)
+- [German & EU Public Tenders Extractor](https://apify.com/ausschreibungskoenig/de-eu-public-tenders-extractor) · [`n8n-nodes-de-eu-public-tenders`](https://www.npmjs.com/package/n8n-nodes-de-eu-public-tenders)
+- [DACH Security & RegDiff Tracker](https://apify.com/ausschreibungskoenig/dach-security-regdiff-tracker)
+- Full suite: [apify.com/ausschreibungskoenig](https://apify.com/ausschreibungskoenig)
 
 ## Development
 
@@ -73,12 +73,12 @@ Developers searching for **`EU VIES REST API Node.js`**, **`SPF DMARC bulk check
 
 ### Run Directly via `curl` (Managed Apify Cloud — Zero Maintenance)
 ```bash
-curl -X POST "https://api.apify.com/v2/acts/auschreibungskoenig~eu-vat-impressum-kyb-verifier/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+curl -X POST "https://api.apify.com/v2/acts/ausschreibungskoenig~eu-vat-impressum-kyb-verifier/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"domains":["apify.com"],"vatIds":["CZ25596641"],"checkVies":true,"checkDnsTrust":true,"checkAgentReadiness":true}'
 ```
 
 ### Use Inside AI Agents (Claude / Cursor / MCP)
-Connect via Apify MCP Server: `https://mcp.apify.com/?actors=auschreibungskoenig/eu-vat-impressum-kyb-verifier`
+Connect via Apify MCP Server: `https://mcp.apify.com/?actors=ausschreibungskoenig/eu-vat-impressum-kyb-verifier`
 
 *Notice: Automated heuristic checks only — not legal advice and no compliance certification.*
