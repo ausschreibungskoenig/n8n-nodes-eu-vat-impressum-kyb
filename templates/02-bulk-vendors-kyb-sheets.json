@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Bulk Vendor KYB Check -> Google Sheets\n\nReads a list of supplier domains/VAT IDs from Google Sheets, verifies each company via **EU VIES + § 5 DDG Impressum + DNS/Email Trust**, and writes the scores & risk flags back into the sheet.\n\n### Quick Setup (3 Minutes)\n1. Install Community Node: `n8n-nodes-eu-vat-impressum-kyb` (*Settings → Community Nodes*).\n2. Connect your Apify Personal API Token from https://console.apify.com/settings/integrations.\n3. Connect your Google Sheet and replace placeholder Sheet IDs.\n\n### Pricing & Privacy\nUses `auschreibungskoenig/eu-vat-impressum-kyb-verifier` (**$0.02/verified company**, **$0** on errors). Zero personal data exported.",
+        "content": "## Bulk Vendor KYB Check -> Google Sheets\n\nReads a list of supplier domains/VAT IDs from Google Sheets, verifies each company via **EU VIES + § 5 DDG Impressum + DNS/Email Trust**, and writes the scores & risk flags back into the sheet.\n\n### Quick Setup (3 Minutes)\n1. Install Community Node: `n8n-nodes-eu-vat-impressum-kyb` (*Settings → Community Nodes*).\n2. Connect your Apify Personal API Token from https://console.apify.com/settings/integrations.\n3. Connect your Google Sheet and replace placeholder Sheet IDs.\n\n### Pricing & Privacy\nUses `ausschreibungskoenig/eu-vat-impressum-kyb-verifier` (**$0.02/verified company**, **$0** on errors). Zero personal data exported.",
         "height": 380,
         "width": 500,
         "color": 4
