@@ -1,6 +1,6 @@
 import type { IDataObject } from 'n8n-workflow';
 
-export const DEFAULT_ACTOR_ID = 'auschreibungskoenig~eu-vat-impressum-kyb-verifier';
+export const DEFAULT_ACTOR_ID = 'ausschreibungskoenig~eu-vat-impressum-kyb-verifier';
 export const APIFY_API_BASE_URL = 'https://api.apify.com/v2';
 
 /**
